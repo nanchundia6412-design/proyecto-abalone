@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard de Análisis Abalone</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1f2937;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0f766e, #2563eb);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 32px;
+        }
+
+        header p {
+            margin-top: 8px;
+            font-size: 17px;
+        }
+
+        .contenedor {
+            width: 92%;
+            max-width: 1200px;
+            margin: 30px auto;
+        }
+
+        .tarjetas {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .tarjeta {
+            background: white;
+            border-radius: 14px;
+            padding: 22px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .tarjeta .icono {
+            font-size: 30px;
+        }
+
+        .tarjeta h3 {
+            margin: 10px 0 5px;
+        }
+
+        .numero {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .seccion {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .seccion h2 {
+            margin-top: 0;
+            color: #0f766e;
+        }
+
+        .botones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        button {
+            border: none;
+            background: #2563eb;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .resultado {
+            background: #f1f5f9;
+            padding: 18px;
+            margin-top: 18px;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+
+        .formulario {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .campo label {
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .campo input,
+        .campo select {
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        .boton-prediccion {
+            margin-top: 20px;
+            background: #0f766e;
+        }
+
+        .boton-prediccion:hover {
+            background: #115e59;
+        }
+
+        #imagenGrafico {
+            display: none;
+            width: 100%;
+            max-width: 850px;
+            margin: 20px auto;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        @media (max-width: 800px) {
+            .tarjetas {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .formulario {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .tarjetas {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🐚 Dashboard de Análisis Abalone</h1>
+    <p>Análisis de datos, Machine Learning y predicción</p>
+</header>
+
+<div class="contenedor">
+
+    <!-- TARJETAS -->
+    <div class="tarjetas">
+
+        <div class="tarjeta">
+            <div class="icono">📊</div>
+            <h3>Registros</h3>
+            <div class="numero" id="registros">---</div>
+            <p>Registros del dataset</p>
+        </div>
+
+        <div class="tarjeta">
+            <div class="icono">📋</div>
+            <h3>Variables</h3>
+            <div class="numero" id="variables">---</div>
+            <p>Variables disponibles</p>
+        </div>
+
+        <div class="tarjeta">
+            <div class="icono">👥</div>
+            <h3>Grupos</h3>
+            <div class="numero">3</div>
+            <p>Grupos mediante K-Means</p>
+        </div>
+
+        <div class="tarjeta">
+            <div class="icono">🤖</div>
+            <h3>Modelos</h3>
+            <div class="numero">2</div>
+            <p>Regresión + Random Forest</p>
+        </div>
+
+    </div>
+
+    <!-- INFORMACIÓN -->
+    <div class="seccion">
+        <h2>📊 Información de los datos</h2>
+
+        <div class="botones">
+            <button onclick="consultarDatos()">Consultar datos</button>
+            <button onclick="verResumen()">Ver resumen</button>
+            <button onclick="verEstadisticas()">Ver estadísticas</button>
+        </div>
+
+        <div class="resultado" id="resultadoDatos">
+            Selecciona una opción.
+        </div>
+    </div>
+
+    <!-- MACHINE LEARNING -->
+    <div class="seccion">
+        <h2>🤖 Machine Learning</h2>
+
+        <div class="botones">
+            <button onclick="modeloRegresion()">Regresión Lineal</button>
+            <button onclick="modeloRandomForest()">Random Forest</button>
+            <button onclick="validacion()">Validación Cruzada</button>
+        </div>
+
+        <div class="resultado" id="resultadoML">
+            Selecciona un modelo.
+        </div>
+    </div>
+
+    <!-- PROCESAMIENTO -->
+    <div class="seccion">
+        <h2>📏 Procesamiento de datos</h2>
+
+        <div class="botones">
+            <button onclick="escalamiento()">Escalamiento</button>
+            <button onclick="agrupamiento()">Agrupamiento K-Means</button>
+        </div>
+
+        <div class="resultado" id="resultadoProcesamiento">
+            Selecciona una opción.
+        </div>
+    </div>
+
+    <!-- PREDICCIÓN -->
+    <div class="seccion">
+        <h2>🔮 Predicción de anillos</h2>
+
+        <div class="formulario">
+
+            <div class="campo">
+                <label>Sexo</label>
+                <select id="Sexo">
+                    <option value="M">Macho</option>
+                    <option value="F">Hembra</option>
+                    <option value="I">Infante</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label>Longitud</label>
+                <input type="number" step="any" id="Longitud">
+            </div>
+
+            <div class="campo">
+                <label>Diámetro</label>
+                <input type="number" step="any" id="Diametro">
+            </div>
+
+            <div class="campo">
+                <label>Altura</label>
+                <input type="number" step="any" id="Altura">
+            </div>
+
+            <div class="campo">
+                <label>Peso total</label>
+                <input type="number" step="any" id="Peso_total">
+            </div>
+
+            <div class="campo">
+                <label>Peso carne</label>
+                <input type="number" step="any" id="Peso_carne">
+            </div>
+
+            <div class="campo">
+                <label>Peso vísceras</label>
+                <input type="number" step="any" id="Peso_visceras">
+            </div>
+
+            <div class="campo">
+                <label>Peso caparazón</label>
+                <input type="number" step="any" id="Peso_caparazon">
+            </div>
+
+        </div>
+
+        <button class="boton-prediccion" onclick="predecir()">
+            🔮 Realizar predicción
+        </button>
+
+        <div class="resultado" id="resultadoPrediccion">
+            Introduce los datos y presiona "Realizar predicción".
+        </div>
+    </div>
+
+    <!-- GRÁFICO -->
+    <div class="seccion">
+        <h2>📈 Visualización</h2>
+
+        <p>
+            Relación entre Longitud, Diámetro y número de Anillos.
+        </p>
+
+        <button onclick="mostrarGrafico()">
+            📊 Ver gráfico de Abalone
+        </button>
+
+        <img id="imagenGrafico" src="" alt="Gráfico de Abalone">
+    </div>
+
+</div>
+
+<footer>
+    Dashboard de Análisis Abalone | Machine Learning
+</footer>
+
+<script>
+
+async function consultarDatos() {
+    const respuesta = await fetch("/datos");
+    const datos = await respuesta.json();
+
+    document.getElementById("registros").textContent = datos.filas;
+    document.getElementById("variables").textContent = datos.columnas;
+
+    document.getElementById("resultadoDatos").textContent =
+        JSON.stringify(datos, null, 2);
+}
+
+async function verResumen() {
+    const respuesta = await fetch("/resumen");
+    const datos = await respuesta.json();
+
+    document.getElementById("resultadoDatos").textContent =
+        JSON.stringify(datos, null, 2);
+}
+
+async function verEstadisticas() {
+    const respuesta = await fetch("/estadisticas");
+    const datos = await respuesta.json();
+
+    document.getElementById("resultadoDatos").textContent =
+        JSON.stringify(datos, null, 2);
+}
+
+async function modeloRegresion() {
+    const respuesta = await fetch("/modelo");
+    const datos = await respuesta.json();
+
+    document.getElementById("resultadoML").textContent =
+        JSON.stringify(datos, null, 2);
+}
+
+async function modeloRandomForest() {
+    const respuesta = await fetch("/modelo_rf");
+    const datos = await respuesta.json();
+
+    document.getElementById("resultadoML").textContent =
+        JSON.stringify(datos, null, 2);
+}
+
+async function validacion() {
+    const respuesta = await fetch("/validacion_cruzada");
+    const datos = await respuesta.json();
+
+    document.getElementById("resultadoML").textContent =
+        JSON.stringify(datos, null, 2);
+}
+
+async function escalamiento() {
+    const respuesta = await fetch("/escalamiento");
+    const datos = await respuesta.json();
+
+    document.getElementById("resultadoProcesamiento").textContent =
+        JSON.stringify(datos, null, 2);
+}
+
+async function agrupamiento() {
+    const respuesta = await fetch("/agrupamiento");
+    const datos = await respuesta.json();
+
+    document.getElementById("resultadoProcesamiento").textContent =
+        JSON.stringify(datos, null, 2);
+}
+
+async function predecir() {
+
+    const datos = {
+        Sexo: document.getElementById("Sexo").value,
+        Longitud: parseFloat(document.getElementById("Longitud").value),
+        Diametro: parseFloat(document.getElementById("Diametro").value),
+        Altura: parseFloat(document.getElementById("Altura").value),
+        Peso_total: parseFloat(document.getElementById("Peso_total").value),
+        Peso_carne: parseFloat(document.getElementById("Peso_carne").value),
+        Peso_visceras: parseFloat(document.getElementById("Peso_visceras").value),
+        Peso_caparazon: parseFloat(document.getElementById("Peso_caparazon").value)
+    };
+
+    const respuesta = await fetch("/predecir", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(datos)
+    });
+
+    const resultado = await respuesta.json();
+
+    document.getElementById("resultadoPrediccion").textContent =
+        JSON.stringify(resultado, null, 2);
+}
+
+function mostrarGrafico() {
+
+    const imagen = document.getElementById("imagenGrafico");
+
+    imagen.src = "/grafico?" + new Date().getTime();
+
+    imagen.style.display = "block";
+}
+
+</script>
+
+</body>
+</html>
